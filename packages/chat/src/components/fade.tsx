@@ -239,7 +239,8 @@ function isSkippedElement(node: Element): boolean {
   if (SKIP_TAGS.has(node.tagName)) {
     return true;
   }
-  const className = node.properties?.className;
+  // Rehype plugins may set a raw string before normalization into a class list.
+  const className = node.properties?.className as Element['properties'][string];
   if (Array.isArray(className)) {
     return className.some((name) => typeof name === 'string' && name.startsWith('katex'));
   }

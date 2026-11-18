@@ -15,12 +15,7 @@ import { mergeGoogleHeaders } from '~/utils/headers';
 import { isEnabled } from '~/utils';
 
 type GoogleThinkingLevel =
-  | 'THINKING_LEVEL_UNSPECIFIED'
-  | 'MINIMAL'
-  | 'LOW'
-  | 'MEDIUM'
-  | 'HIGH'
-  | 'XHIGH';
+  'THINKING_LEVEL_UNSPECIFIED' | 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH' | 'XHIGH';
 type GoogleThinkingConfig = {
   includeThoughts?: boolean;
   thinkingLevel?: GoogleThinkingLevel;

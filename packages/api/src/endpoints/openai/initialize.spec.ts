@@ -69,8 +69,9 @@ describe('initializeOpenAI – token pricing', () => {
     const model = 'gpt-6.2-sol';
     const rates = { prompt: 2.4, completion: 12, context: 1050000, cacheRead: 0.12, cacheWrite: 3 };
     params.model_parameters = { model };
-    params.req!.config = { endpoints: { openAI: { tokenConfig: { [model]: rates } } } };
+    params.req!.config!.endpoints = { openAI: { tokenConfig: { [model]: rates } } };
     try {
+      mockGetOpenAIConfig.mockReturnValueOnce({ llmConfig: { model }, configOptions: {} });
       const result = await initializeOpenAI(params);
       expect(result.endpointTokenConfig).toEqual({
         [model]: { ...rates, read: 0.12, write: 3 },
