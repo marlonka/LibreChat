@@ -5125,7 +5125,9 @@ export const configSchema = z.object({
        * endpoint > a custom endpoint's own config.
        */
       all: baseEndpointSchema.omit({ baseURL: true }).optional(),
-      [EModelEndpoint.openAI]: modelListEndpointSchema.optional(),
+      [EModelEndpoint.openAI]: modelListEndpointSchema
+        .extend({ tokenConfig: endpointSchema.shape.tokenConfig })
+        .optional(),
       [EModelEndpoint.google]: googleEndpointSchema.optional(),
       [EModelEndpoint.anthropic]: anthropicEndpointSchema.optional(),
       [EModelEndpoint.azureOpenAI]: azureEndpointSchema.optional(),

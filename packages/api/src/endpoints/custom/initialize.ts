@@ -23,6 +23,7 @@ import { getOpenAIConfig } from '~/endpoints/openai/config';
 import { getScopedTokenConfigKey } from '~/endpoints/keys';
 import { resolveCustomEndpointParameters } from './config';
 import { getCustomEndpointConfig } from '~/app/config';
+import { toBillingTokenConfig } from '~/utils/tokens';
 import { resolveEndpointRuntime } from '~/types';
 import { fetchModels } from '~/endpoints/models';
 import { validateEndpointURL } from '~/auth';
@@ -66,33 +67,6 @@ export function getTokenConfigKey(
   }
 
   return tenantScope ? getScopedTokenConfigKey('tenant', [tenantScope, endpoint]) : endpoint;
-}
-
-/**
- * Maps an admin-facing static `tokenConfig` to the billing shape: the UI uses
- * `cacheWrite`/`cacheWrite1h`/`cacheRead`, but `getCacheMultiplier` indexes
- * `write`/`write1h`/`read`.
- * Adds those keys (preserving the originals) so cache tokens bill at the
- * configured rate instead of the prompt-rate fallback.
- */
-function toBillingTokenConfig(
-  tokenConfig: Record<string, Record<string, number>>,
-): EndpointTokenConfig {
-  const result: EndpointTokenConfig = {};
-  for (const [model, rates] of Object.entries(tokenConfig)) {
-    const mapped = { ...rates } as Record<string, number>;
-    if (rates.cacheWrite != null) {
-      mapped.write = rates.cacheWrite;
-    }
-    if (rates.cacheWrite1h != null) {
-      mapped.write1h = rates.cacheWrite1h;
-    }
-    if (rates.cacheRead != null) {
-      mapped.read = rates.cacheRead;
-    }
-    result[model] = mapped as EndpointTokenConfig[string];
-  }
-  return result;
 }
 
 /**
@@ -281,17 +255,14 @@ export async function initializeCustom(
   effortCheck?.catch(() => undefined);
 
   const cache = tokenConfigCache();
-  const hasTokenConfig = endpointConfig.tokenConfig != null;
   const tokenKey = getTokenConfigKey(endpointConfig, endpoint, userId, tenantId);
 
-  if (hasTokenConfig) {
+  if (endpointConfig.tokenConfig != null) {
     /** A static override is authoritative — use it for the agent's billing
      *  and balance checks, not just the advertised UI token config. Mirror
      *  the admin-facing `cacheWrite`/`cacheRead` keys onto the `write`/`read`
      *  keys the billing multiplier reads. */
-    endpointTokenConfig = toBillingTokenConfig(
-      endpointConfig.tokenConfig as Record<string, Record<string, number>>,
-    );
+    endpointTokenConfig = toBillingTokenConfig(endpointConfig.tokenConfig);
   } else {
     const cachedConfig =
       FetchTokenConfig[endpoint.toLowerCase() as keyof typeof FetchTokenConfig] &&

@@ -2,6 +2,21 @@ import z from 'zod';
 import { EModelEndpoint, supportsContext1m, gptPointReleaseFamily } from 'librechat-data-provider';
 import type { EndpointTokenConfig, TokenConfig } from '~/types';
 
+/** Maps config cache-rate names to the keys used by transaction billing. */
+export function toBillingTokenConfig(tokenConfig: EndpointTokenConfig): EndpointTokenConfig {
+  return Object.fromEntries(
+    Object.entries(tokenConfig).map(([model, rates]) => [
+      model,
+      {
+        ...rates,
+        ...(rates.cacheRead != null && { read: rates.cacheRead }),
+        ...(rates.cacheWrite != null && { write: rates.cacheWrite }),
+        ...(rates.cacheWrite1h != null && { write1h: rates.cacheWrite1h }),
+      },
+    ]),
+  );
+}
+
 /**
  * Model Token Configuration Maps
  *

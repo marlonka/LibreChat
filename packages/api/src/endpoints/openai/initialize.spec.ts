@@ -63,6 +63,24 @@ function createParams(env: Record<string, string | undefined>): BaseInitializePa
   return Object.assign(params, { _restore: restore });
 }
 
+describe('initializeOpenAI – token pricing', () => {
+  it('passes configured rates and context to billing', async () => {
+    const params = createParams({ OPENAI_API_KEY: 'sk-test' });
+    const model = 'gpt-6.2-sol';
+    const rates = { prompt: 2.4, completion: 12, context: 1050000, cacheRead: 0.12, cacheWrite: 3 };
+    params.model_parameters = { model };
+    params.req!.config = { endpoints: { openAI: { tokenConfig: { [model]: rates } } } };
+    try {
+      const result = await initializeOpenAI(params);
+      expect(result.endpointTokenConfig).toEqual({
+        [model]: { ...rates, read: 0.12, write: 3 },
+      });
+    } finally {
+      (params as unknown as { _restore: () => void })._restore();
+    }
+  });
+});
+
 describe('initializeOpenAI – SSRF guard wiring', () => {
   afterEach(() => {
     jest.clearAllMocks();

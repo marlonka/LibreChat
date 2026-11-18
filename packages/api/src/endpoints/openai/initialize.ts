@@ -14,6 +14,7 @@ import {
 } from '~/utils';
 import { resolveModelTransportTimeouts } from '~/agents/config';
 import { getOpenAIEndpointParameters } from './parameters';
+import { toBillingTokenConfig } from '~/utils/tokens';
 import { resolveEndpointRuntime } from '~/types';
 import { validateEndpointURL } from '~/auth';
 import { getOpenAIConfig } from './config';
@@ -223,6 +224,10 @@ export async function initializeOpenAI(
 
   if (streamRate != null) {
     options.llmConfig._lc_stream_delay = streamRate;
+  }
+
+  if (!isAzureOpenAI && openAIConfig?.tokenConfig != null) {
+    options.endpointTokenConfig = toBillingTokenConfig(openAIConfig.tokenConfig);
   }
 
   return options;
