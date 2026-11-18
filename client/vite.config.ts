@@ -24,15 +24,12 @@ const require = createRequire(import.meta.url);
  * the shim specifiers to absolute paths via CJS require.resolve anchored to the client directory.
  */
 const NODE_POLYFILL_SHIMS: Record<string, string> = {
-  'vite-plugin-node-polyfills/shims/process': require.resolve(
-    'vite-plugin-node-polyfills/shims/process',
-  ),
-  'vite-plugin-node-polyfills/shims/buffer': require.resolve(
-    'vite-plugin-node-polyfills/shims/buffer',
-  ),
-  'vite-plugin-node-polyfills/shims/global': require.resolve(
-    'vite-plugin-node-polyfills/shims/global',
-  ),
+  'vite-plugin-node-polyfills/shims/process':
+    require.resolve('vite-plugin-node-polyfills/shims/process'),
+  'vite-plugin-node-polyfills/shims/buffer':
+    require.resolve('vite-plugin-node-polyfills/shims/buffer'),
+  'vite-plugin-node-polyfills/shims/global':
+    require.resolve('vite-plugin-node-polyfills/shims/global'),
 };
 
 // https://vitejs.dev/config/
@@ -496,7 +493,10 @@ export default defineConfig(({ command }) => ({
                   if (normalizedId.includes('/@modelcontextprotocol/')) {
                     return 'mcp-apps';
                   }
-                  if (/\/(?:html-to-image|export-from-json|downloadjs)\//.test(normalizedId)) {
+                  if (normalizedId.includes('/html-to-image/')) {
+                    return 'screenshot-export';
+                  }
+                  if (/\/(?:export-from-json|downloadjs)\//.test(normalizedId)) {
                     return 'export-tools';
                   }
 
