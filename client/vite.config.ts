@@ -496,7 +496,10 @@ export default defineConfig(({ command }) => ({
                   if (normalizedId.includes('/@modelcontextprotocol/')) {
                     return 'mcp-apps';
                   }
-                  if (/\/(?:html-to-image|export-from-json|downloadjs)\//.test(normalizedId)) {
+                  if (normalizedId.includes('/html-to-image/')) {
+                    return 'screenshot-export';
+                  }
+                  if (/\/(?:export-from-json|downloadjs)\//.test(normalizedId)) {
                     return 'export-tools';
                   }
 

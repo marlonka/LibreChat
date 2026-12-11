@@ -2,6 +2,7 @@ import { maxWorkers, workerIdleMemoryLimit } from '../../config/jest.workers.cjs
 
 const esModules = [
   'mongodb',
+  'css-what',
   '@librechat/agents',
   '@librechat/code',
   '@langchain/langgraph',

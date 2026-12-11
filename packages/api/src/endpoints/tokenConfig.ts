@@ -51,7 +51,9 @@ export async function resolveTokenConfigMap(
   const includePricing = appConfig?.interfaceConfig?.contextCost === true;
   const customEndpoints = (appConfig?.endpoints?.[EModelEndpoint.custom] ?? []) as TEndpoint[];
   const cache = tokenConfigCache();
-  const endpointTokenConfigs: Record<string, EndpointTokenConfig | undefined> = {};
+  const endpointTokenConfigs: Record<string, EndpointTokenConfig | undefined> = {
+    [EModelEndpoint.openAI]: appConfig?.endpoints?.openAI?.tokenConfig,
+  };
 
   const resolvedModelsConfig = { ...modelsConfig };
   const googleModels = modelsConfig[EModelEndpoint.google];

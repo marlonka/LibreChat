@@ -6,6 +6,7 @@ import type {
   UserKeyValues,
 } from '~/types';
 import { mergeHeaders, isUserProvided, checkUserKeyExpiry, getAzureCredentials } from '~/utils';
+import { toBillingTokenConfig } from '~/endpoints/custom/initialize';
 import { resolveModelTransportTimeouts } from '~/agents/config';
 import { getOpenAIEndpointParameters } from './parameters';
 import { resolveEndpointRuntime } from '~/types';
@@ -220,6 +221,10 @@ export async function initializeOpenAI(
 
   if (streamRate != null) {
     options.llmConfig._lc_stream_delay = streamRate;
+  }
+
+  if (!isAzureOpenAI && openAIConfig?.tokenConfig != null) {
+    options.endpointTokenConfig = toBillingTokenConfig(openAIConfig.tokenConfig);
   }
 
   return options;

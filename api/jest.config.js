@@ -2,6 +2,7 @@ const { maxWorkers, workerIdleMemoryLimit } = require('../config/jest.workers.cj
 
 const esModules = [
   'mongodb',
+  'css-what',
   '@librechat/agents',
   'openid-client',
   'oauth4webapi',

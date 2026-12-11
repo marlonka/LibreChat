@@ -35,6 +35,7 @@ export * from './regexEngine';
 export * from './resize';
 export * from './retention';
 export * from './speech';
+export * from './transcription/google';
 export * from './sse';
 export * from './stt';
 export * from './sweep';

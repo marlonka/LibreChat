@@ -107,6 +107,20 @@ describe('resolveTokenConfigMap', () => {
     expect(hidden.google['gemini-2.5-flash']).toEqual({ context: 1000000 });
   });
 
+  it('returns native OpenAI overrides and keeps defaults for unconfigured models', async () => {
+    const appConfig = appConfigWith([]);
+    const model = 'gpt-6.2-sol';
+    const rates = { prompt: 2.4, completion: 12, context: 1050000, cacheRead: 0.12, cacheWrite: 3 };
+    appConfig.endpoints = { openAI: { tokenConfig: { [model]: rates } } };
+
+    const map = await resolveTokenConfigMap(
+      { appConfig, modelsConfig: { openAI: [model, 'gpt-4o'] }, userId: 'user-1' },
+      deps,
+    );
+    expect(map.openAI[model]).toEqual(rates);
+    expect(map.openAI['gpt-4o']).toMatchObject({ prompt: 5, completion: 15 });
+  });
+
   it('uses a static tokenConfig override without consulting the cache', async () => {
     const appConfig = appConfigWith([
       {

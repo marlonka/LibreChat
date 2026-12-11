@@ -717,6 +717,18 @@ registration:
 #       language: 'en' # optional ISO-639-1 / locale fallback (e.g. 'pl', 'en-US') when client sends none (OpenAI only)
 #       extraParams: # optional primitive key-value pairs forwarded to OpenAI-compatible STT endpoints (OpenAI only)
 #         vad_filter: true
+#     # Gemini instead of openai (configure one STT provider at a time):
+#     # google:
+#     #   model: 'gemini-3.5-transcribe' # or any audio-capable Gemini model
+#     #   # With apiKey, the Gemini API is used. Without one, the Gemini Enterprise Agent Platform
+#     #   # (Vertex AI), authenticated by GOOGLE_SERVICE_KEY_FILE or Application Default Credentials.
+#     #   # Uncomment apiKey for the Gemini API. Leave it unset for Agent Platform.
+#     #   # apiKey: '${STT_API_KEY}'
+#     #   location: 'eu' # gemini-3.5-transcribe supports global (default), us and eu
+#     #   # projectId: 'my-project' # optional override for the detected Google Cloud project
+#     #   # serviceKeyFile: '/app/api/data/auth.json' # optional path to a local credentials file
+#     #   # mode: 'SMART' # optional, defaults to VERBATIM
+#     #   # customVocabulary: ['LibreChat', 'Kubernetes']
 #     allowedAddresses:
 #       - 'localhost:8000'
 #       - '127.0.0.1:8000'
@@ -1578,6 +1590,14 @@ endpoints:
   #   # `prompt_cache_retention`. Omit for the provider's own in-memory lifetime;
   #   # `24h` opts into extended retention and is billed for it.
   #   # promptCacheRetention: 24h
+  #   # Static USD rates per million tokens and context limit for an OpenAI model.
+  #   tokenConfig:
+  #     gpt-6.2-sol:
+  #       prompt: 2
+  #       completion: 10
+  #       context: 1050000
+  #       cacheRead: 0.1
+  #       cacheWrite: 2.5
   # google:
   #   # (optional) List the Gemini chat models your server GOOGLE_KEY can access,
   #   # so new releases appear without a config change. GOOGLE_MODELS still wins.
