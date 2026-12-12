@@ -51,7 +51,7 @@ const SECRET = 'sk-super-secret-literal';
 
 /**
  * Secrets written through the generic config API. `langfuse.secretKey` is absent because only the
- * dedicated Langfuse connection API writes that section; the generic API strips it.
+ * dedicated Langfuse connection API writes that section. Only deployment YAML can set Google STT.
  */
 const SECRET_FIELD_CASES: SecretFieldCase[] = [
   {
@@ -109,14 +109,6 @@ const SECRET_FIELD_CASES: SecretFieldCase[] = [
     object: { stt: { azureOpenAI: { apiKey: SECRET, instanceName: 'inst' } } },
     siblingPath: 'speech.stt.azureOpenAI.apiVersion',
     siblingValue: '2024-10-21',
-  },
-  {
-    path: 'speech.stt.google.apiKey',
-    previewPath: 'speech.stt.google.apiKeyPreview',
-    section: 'speech',
-    object: { stt: { google: { apiKey: SECRET, model: 'gemini-3.5-transcribe' } } },
-    siblingPath: 'speech.stt.google.location',
-    siblingValue: 'eu',
   },
   {
     path: 'webSearch.serperApiKey',
@@ -310,6 +302,30 @@ afterAll(async () => {
 }, LIFECYCLE_TIMEOUT_MS);
 
 describe('config secret registry — real handlers against a real Config collection', () => {
+  it.each([
+    { model: 'gemini-3.5-transcribe', apiKey: SECRET },
+    { model: 'gemini-transcribe-1', projectId: 'other-project', location: 'us' },
+  ])('does not store a Google STT override for $model', async (google) => {
+    const principalId = nextPrincipalId();
+    const params = { principalType: 'role', principalId };
+    const entries = Object.entries(google).map(([field, value]) => ({
+      fieldPath: `speech.stt.google.${field}`,
+      value,
+    }));
+    const patchRes = mockRes();
+    await handlers.patchConfigField(mockReq({ params, body: { entries } }), patchRes);
+    expect(patchRes.statusCode).toBe(200);
+    expect(JSON.stringify(patchRes.body)).not.toContain(SECRET);
+    expect(await mongoose.models.Config.exists({ principalId })).toBeNull();
+
+    const upsertRes = mockRes();
+    const overrides = { speech: { stt: { google } } };
+    await handlers.upsertConfigOverrides(mockReq({ params, body: { overrides } }), upsertRes);
+    expect(upsertRes.statusCode).toBe(200);
+    expect(JSON.stringify(upsertRes.body)).not.toContain(SECRET);
+    expect(await mongoose.models.Config.exists({ principalId })).toBeNull();
+  });
+
   describe.each(SECRET_FIELD_CASES)(
     '$path',
     ({ path, previewPath, section, object, siblingPath, siblingValue }) => {
@@ -1537,6 +1553,7 @@ describe('config secret registry — real handlers against a real Config collect
     it('redacts literal secrets sourced from the resolved AppConfig (e.g. YAML literals)', async () => {
       const appConfig = {
         speech: {
+          stt: { google: { apiKey: SECRET, model: 'gemini-3.5-transcribe' } },
           tts: {
             openai: { apiKey: SECRET, apiKeyPreview: getSecretPreview(SECRET), model: 'tts-1' },
           },
@@ -1574,6 +1591,8 @@ describe('config secret registry — real handlers against a real Config collect
       const config = res.body!.config as Record<string, unknown>;
       expect(getAtPath(config, 'ocr.apiKey')).toBe('${OCR_API_KEY}');
       expect(getAtPath(config, 'speech.tts.openai.model')).toBe('tts-1');
+      expect(getAtPath(config, 'speech.stt.google.apiKey')).toBeUndefined();
+      expect(getAtPath(config, 'speech.stt.google.apiKeyPreview')).toBe(UNPREVIEWED_SECRET_MASK);
       expect(getAtPath(config, 'speech.tts.openai.apiKey')).toBeUndefined();
       expect(getAtPath(config, 'speech.tts.openai.apiKeyPreview')).toBe(getSecretPreview(SECRET));
       /** A literal librechat.yaml supplies reads as set, with a mask derived from nothing. */

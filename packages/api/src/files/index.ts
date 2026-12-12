@@ -36,6 +36,7 @@ export * from './resize';
 export * from './retention';
 export * from './speech';
 export * from './transcription/google';
+export * from './transcription/geminiTranscribe';
 export * from './sse';
 export * from './stt';
 export * from './sweep';
